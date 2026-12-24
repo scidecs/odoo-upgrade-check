@@ -108,9 +108,9 @@
                                     <field name="name"/>
                                     <field name="category"/>
                                     <field name="author" optional="hide"/>
-                                    <field name="version" optional="show"/>
+                                    <field name="version" optional="hide"/>
                                     <field name="installed" optional="hide"/>
-                                    <field name="state" widget="badge" decoration-success="state == 'scanned'" decoration-danger="state == 'missing'"
+                                    <field name="state" width="140px" widget="badge" decoration-success="state == 'scanned'" decoration-danger="state == 'missing'"
                                            decoration-info="state == 'pending'"/>
                                     <field name="gone_in" decoration-warning="gone_in"/>
                                     <field name="lines" optional="show"/>
@@ -208,7 +208,7 @@
                 <field name="detail"/>
                 <field name="hint"/>
                 <field name="location"/>
-                <field name="excerpt" optional="show"/>
+                <field name="excerpt" optional="hide"/>
                 <field name="series" optional="hide"/>
                 <field name="scan_id" optional="hide"/>
             </list>

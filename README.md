@@ -23,7 +23,7 @@ A scan works for up to 30 seconds per click. If custom code is left after that, 
 |---|---|
 | Modules | Sorted into Odoo standard, Studio, OCA, other vendor and custom, from the module's folder, author, website and licence |
 | Custom, OCA and vendor code | Python, XML, CSV, JavaScript and manifests are read as text and compared with the rules below |
-| Studio and manual changes | Custom models and fields, server and scheduled actions with code, views added or edited in the database. Their code is checked with the same rules |
+| Studio and manual changes | Custom models and fields, server and scheduled actions with code, views added or edited in the database. The code of actions, computed fields and added views is checked with the same rules. An edited view of a module is listed, not checked |
 | Data volume | The largest tables, by PostgreSQL's own row estimate and size on disk |
 | Server | Python and PostgreSQL versions against the target's stated minimum |
 
@@ -67,6 +67,8 @@ that a person has to decide.
 | Action with code | 1 |
 | Added or edited view | 0.2 |
 | Large table (1 million rows or 1 GB) | 2 |
+
+Each row is rounded up to a whole point.
 
 Bands: Small up to 20, Medium up to 60, Large up to 150, Very large above. The points and bands are our own rule of thumb.
 They have not been measured against real projects and are not a price or a duration. OCA and vendor findings are listed but not

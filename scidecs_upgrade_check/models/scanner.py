@@ -170,7 +170,7 @@ class ModuleScanner:
         if source and line and line <= len(source):
             excerpt = source[line - 1].strip()[:200]
         finding = {"rule": rule["code"], "severity": rule["severity"], "file": file, "line": line or 0,
-                   "detail": detail or rule["name"], "excerpt": excerpt, "series": series or rule["series"] or "",
+                   "name": rule["name"], "detail": detail or rule["name"], "excerpt": excerpt, "series": series or rule["series"] or "",
                    "hint": self.removed.hint(series, detail) if series else ""}
         # One problem on one line is reported once: the more serious rule wins, then the first one found.
         key = (file, line, finding["detail"].split(".")[-1])

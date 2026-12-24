@@ -130,7 +130,7 @@ class TestScan(TransactionCase):
         with patch.object(upgrade_check, "TIME_BUDGET", -1):
             scan.action_run()
         self.assertEqual((scan.state, scan.pending_count, scan.band), ("running", 2, False))
-        self.assertIn("2 modules are still waiting", scan.summary_html)
+        self.assertIn("Modules still waiting: 2", scan.summary_html)
         scan.action_run()
         self.assertEqual((scan.state, scan.pending_count), ("done", 0))
         self.assertTrue(scan.band)
@@ -171,7 +171,7 @@ class TestScan(TransactionCase):
         self.assertEqual(len(scan.stats["unread"]), 3)
         self.assertIn("broken_module/x.py", scan.about_html)
         self.assertNotIn("<b>.xml", scan.about_html)
-        self.assertIn("3 files could not be read", scan.summary_html)
+        self.assertIn("not checked (3)", scan.summary_html)
 
     # ------------------------------------------------------------------ database
     def test_customisations(self):
@@ -201,6 +201,7 @@ class TestScan(TransactionCase):
         found = {(f.file, f.rule_id.code) for f in scan.finding_ids if not f.module_id}
         self.assertIn(("Server action: Old action", "PY-TOGGLE-ACTIVE"), found)
         self.assertIn(("Custom field: res.partner.x_code", "PY-CONFIG-PARAM"), found)
+        self.assertFalse(scan.finding_ids.filtered(lambda f: f.file.startswith("View:")), "Odoo's own text in an edited view")
         action.unlink()
         with self.assertRaises(UserError):
             item.action_open()

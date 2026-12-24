@@ -104,7 +104,7 @@ class UpgradeCheckScan(models.Model):
     @api.depends("target_series", "date")
     def _compute_name(self):
         for scan in self:
-            day = fields.Date.to_string(scan.date) if scan.date else self.env._("new")
+            day = fields.Date.to_string(fields.Datetime.context_timestamp(scan, scan.date).date()) if scan.date else self.env._("new")
             scan.name = self.env._("Upgrade to Odoo %(target)s, %(day)s", target=scan.target_series or "", day=day)
 
     @api.depends("module_ids.state")
@@ -195,7 +195,8 @@ class UpgradeCheckScan(models.Model):
             "scan_id": self.id, "module_id": module.id if module else False,
             "module_name": module.name if module else self.env._("Database"),
             "rule_id": rules[f["rule"]], "severity": f["severity"], "series": f["series"] or False, "file": f["file"],
-            "line": f["line"], "detail": f["detail"], "hint": f["hint"], "excerpt": f["excerpt"],
+            "line": f["line"], "hint": f["hint"], "excerpt": f["excerpt"],
+            "detail": f["excerpt"][:80] if f["detail"] == f["name"] and f["excerpt"] else f["detail"],
         } for f in findings])
 
     # ---------------------------------------------------------------- modules
@@ -336,12 +337,14 @@ class UpgradeCheckScan(models.Model):
         added = View.search([("id", "not in", with_id.mapped("res_id"))]) | View.browse(studio.mapped("res_id")).exists()
         ids = self._owners("ir.ui.view", (edited | added).ids)
         for view in edited | added:
-            if category.get((ids.get(view.id) or (None,))[0]) == "custom" and view not in edited:
-                continue
+            owner = category.get((ids.get(view.id) or (None,))[0])
             website = "website_id" in view._fields and view.website_id or view.type == "qweb" and view in added
             add("view_added" if view in added else "view_edited", view, name=view.name,
                 technical=".".join(ids[view.id]) if view.id in ids else view.key or "",
-                note=self.env._("Website page or printed document") if website else view.model or "")
+                note=self.env._("Updating the module can undo this edit. Move it to a view of its own.") if view not in added
+                else self.env._("Website page or printed document") if website else view.model or "")
+            if owner in ("standard", "custom", "third", "oca"):
+                continue  # the rest of this view is the module's own text, which comes with the module's new version
             label = self.env._("View: %s", ".".join(ids[view.id]) if view.id in ids else view.name)
             parent = view.inherit_id.xml_id if view.inherit_id else ""
             scanner.scan_arch(label, view.arch_db or "<t/>", view.model, parent)
@@ -442,18 +445,18 @@ class UpgradeCheckScan(models.Model):
         effort = {row[0]: row[1] for row in self.effort or []}
         steps = []
         if self.pending_count:
-            steps.append(self.env._("%s modules are still waiting. Click Continue Scan to finish.", self.pending_count))
+            steps.append(self.env._("Click Continue Scan to finish. Modules still waiting: %s.", self.pending_count))
         if effort.get("breaks"):
-            steps.append(self.env._("Fix the %s must-fix findings in your own code before a test upgrade: the module will not load, or something stops working.", effort["breaks"]))
+            steps.append(self.env._("Fix the must-fix findings in your own code (%s) before a test upgrade. Until then the module does not load, or something in it stops working.", effort["breaks"]))
         vendor = self.finding_ids.filtered(lambda f: f.module_id.category in ("oca", "third"))
         if effort.get("vendor"):
-            steps.append(self.env._("Ask the publishers of your %(modules)s OCA and third-party modules for an Odoo %(target)s version.",
+            steps.append(self.env._("Ask the publishers of your OCA and third-party modules (%(modules)s) for an Odoo %(target)s version.",
                            modules=effort["vendor"], target=self.target_series)
-                         + (" " + self.env._("The %s findings in those modules are normally theirs to fix.", len(vendor)) if vendor else ""))
+                         + (" " + self.env._("Findings in those modules (%s) are normally theirs to fix.", len(vendor)) if vendor else ""))
         if effort.get("missing"):
-            steps.append(self.env._("%s installed modules are not on this server, so their code was not checked. Find the code first.", effort["missing"]))
+            steps.append(self.env._("Find the code of installed modules that are not on this server (%s). It was not checked.", effort["missing"]))
         if effort.get("gone"):
-            steps.append(self.env._("%s Odoo modules you use are not in the target Community version. Check where each feature went: merged, moved to Enterprise or dropped.", effort["gone"]))
+            steps.append(self.env._("Some Odoo modules you use are not in the target Community version (%s). Check where each feature went: merged, moved to Enterprise or dropped.", effort["gone"]))
         if effort.get("code") or effort.get("views") or effort.get("fields") or effort.get("model"):
             steps.append(self.env._("Go through the Customisations tab with the people who use them. What nobody needs does not have to be upgraded."))
         if effort.get("table"):
@@ -462,7 +465,7 @@ class UpgradeCheckScan(models.Model):
             steps.append(self.env._("Nothing was found that is known to break. Run a test upgrade on a copy to be sure."))
         unread = (self.stats or {}).get("unread")
         if unread:
-            steps.append(self.env._("%s files could not be read, so they were not checked. They are listed under About This Scan.", len(unread)))
+            steps.append(self.env._("Some files could not be read, so they were not checked (%s). They are listed under About This Scan.", len(unread)))
         return steps
 
     @api.depends("effort", "stats", "state", "points", "band", "module_ids.state")
@@ -540,7 +543,7 @@ class UpgradeCheckScan(models.Model):
 
     def action_print(self):
         self.ensure_one()
-        return self.env.ref("scidecs_upgrade_check.action_report_upgrade_check").report_action(self)
+        return self.env.ref("scidecs_upgrade_check.action_report_upgrade_check").report_action(self, config=False)
 
 
 class UpgradeCheckModule(models.Model):
@@ -601,7 +604,7 @@ class UpgradeCheckFinding(models.Model):
     _order = "scan_id desc, severity, module_name, file, line, id"
 
     scan_id = fields.Many2one("upgrade.check.scan", required=True, ondelete="cascade", index=True)
-    module_id = fields.Many2one("upgrade.check.module", ondelete="cascade", index=True)
+    module_id = fields.Many2one("upgrade.check.module", string="Module Line", ondelete="cascade", index=True)
     module_name = fields.Char(string="Module", readonly=True)
     category = fields.Selection(related="module_id.category", store=True, string="Module Type")
     rule_id = fields.Many2one("upgrade.check.rule", string="Problem", required=True, ondelete="cascade")
