@@ -50,7 +50,7 @@
                             <tbody>
                                 <tr t-foreach="added" t-as="module">
                                     <td><span t-out="module.title"/> (<span t-out="module.name"/>)</td>
-                                    <td t-field="module.category"/><td t-field="module.state"/>
+                                    <td><span t-field="module.category"/></td><td><span t-field="module.state"/></td>
                                     <td class="text-end" t-out="module.breaks_count"/><td class="text-end" t-out="module.review_count"/>
                                 </tr>
                             </tbody>
@@ -71,7 +71,7 @@
                                 <tbody>
                                     <t t-set="last_rule" t-value="False"/>
                                     <tr t-foreach="group[1]" t-as="finding">
-                                        <td t-field="finding.severity"/>
+                                        <td><span t-field="finding.severity"/></td>
                                         <td>
                                             <span t-field="finding.rule_id.name"/>
                                             <t t-if="finding.rule_id != last_rule"><br/><small class="text-muted" t-field="finding.fix"/></t>
@@ -92,7 +92,7 @@
                                 <thead><tr><th>Kind</th><th>Name</th><th>Technical name</th></tr></thead>
                                 <tbody>
                                     <tr t-foreach="items[:200]" t-as="item">
-                                        <td t-field="item.kind"/><td t-out="item.name"/><td><small t-out="item.technical"/></td>
+                                        <td><span t-field="item.kind"/></td><td t-out="item.name"/><td><small t-out="item.technical"/></td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -105,7 +105,7 @@
                             <tbody>
                                 <tr t-foreach="scan.table_ids" t-as="table">
                                     <td t-out="table.name"/><td t-out="table.technical"/>
-                                    <td class="text-end" t-field="table.rows"/><td class="text-end" t-field="table.size_mb"/>
+                                    <td class="text-end"><span t-field="table.rows"/></td><td class="text-end"><span t-field="table.size_mb"/></td>
                                 </tr>
                             </tbody>
                         </table>

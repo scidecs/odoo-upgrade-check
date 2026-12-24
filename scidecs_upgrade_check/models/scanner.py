@@ -267,7 +267,8 @@ class ModuleScanner:
     def scan_manifest(self, path, sources):
         manifest = read_manifest(path)
         if manifest is None:
-            self.unread.append(("__manifest__.py", "not a readable manifest"))
+            if not any(file == "__manifest__.py" for file, _reason in self.unread):
+                self.unread.append(("__manifest__.py", "not a readable manifest"))
             return
         file = "__manifest__.py" if "__manifest__.py" in sources else "__openerp__.py"
         source = sources.get(file, ("", b"", ""))[2].splitlines()
