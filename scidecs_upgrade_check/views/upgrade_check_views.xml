@@ -1,0 +1,319 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Scan -->
+    <record id="view_upgrade_check_scan_list" model="ir.ui.view">
+        <field name="name">upgrade.check.scan.list</field>
+        <field name="model">upgrade.check.scan</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="state == 'draft'">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="user_id"/>
+                <field name="custom_count"/>
+                <field name="missing_count"/>
+                <field name="breaks_count" decoration-danger="breaks_count &gt; 0"/>
+                <field name="review_count"/>
+                <field name="points" optional="hide"/>
+                <field name="band" widget="badge" decoration-success="band == 'small'" decoration-info="band == 'medium'"
+                       decoration-warning="band == 'large'" decoration-danger="band == 'xlarge'"/>
+                <field name="state" widget="badge" decoration-success="state == 'done'" decoration-info="state == 'running'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_upgrade_check_scan_form" model="ir.ui.view">
+        <field name="name">upgrade.check.scan.form</field>
+        <field name="model">upgrade.check.scan</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_run" type="object" string="Run Scan" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_run" type="object" string="Continue Scan" class="btn-primary" invisible="state != 'running'"/>
+                    <button name="action_print" type="object" string="Print Report" class="btn-primary" invisible="state != 'done'"/>
+                    <button name="action_scan_again" type="object" string="Scan Again" invisible="state != 'done'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <div class="alert alert-info mb-0" role="status" invisible="state != 'running'">
+                    <field name="pending_count" nolabel="1" class="oe_inline"/> modules are waiting. The scan stops after about half a minute
+                    so that Odoo stays responsive. Click <b>Continue Scan</b> to go on.
+                </div>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_findings" type="object" class="oe_stat_button" context="{'severity': 'breaks'}" invisible="state == 'draft'">
+                            <field name="breaks_count" string="Must Fix" widget="statinfo"/>
+                        </button>
+                        <button name="action_open_findings" type="object" class="oe_stat_button" context="{'severity': 'review'}" invisible="state == 'draft'">
+                            <field name="review_count" string="To Review" widget="statinfo"/>
+                        </button>
+                    </div>
+                    <div class="oe_title" invisible="state == 'draft'"><h1><field name="name"/></h1></div>
+                    <div invisible="state != 'draft'" class="mb-3">
+                        <h1>What will break when you upgrade?</h1>
+                        <p class="text-muted">
+                            Choose the version you want to move to and click <b>Run Scan</b>. The scan only reads: it never runs module
+                            code, and it changes nothing outside this report.
+                        </p>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="installed_series"/>
+                            <field name="target_series" readonly="state != 'draft'"/>
+                            <field name="code_series" readonly="state != 'draft'"/>
+                            <field name="include_uninstalled" readonly="state != 'draft'"/>
+                        </group>
+                        <group invisible="state == 'draft'">
+                            <field name="band" widget="badge" decoration-success="band == 'small'" decoration-info="band == 'medium'"
+                                   decoration-warning="band == 'large'" decoration-danger="band == 'xlarge'"/>
+                            <field name="points" string="Effort Points"/>
+                            <field name="custom_count"/>
+                            <field name="missing_count"/>
+                            <field name="date"/>
+                        </group>
+                    </group>
+                    <notebook invisible="state == 'draft'">
+                        <page string="Summary" name="summary">
+                            <separator string="What to do next"/>
+                            <field name="summary_html" nolabel="1"/>
+                            <separator string="How the effort band was worked out"/>
+                            <field name="effort_html" nolabel="1"/>
+                            <p class="text-muted">
+                                Small: up to 20 points. Medium: up to 60. Large: up to 150. Very large: more than 150.
+                                Points compare the size of the work. They are not hours, a price or a promise.
+                            </p>
+                            <div class="alert alert-info mb-0" role="status">
+                                <b>Want a second pair of eyes?</b> Scidecs builds this app and upgrades Odoo databases:
+                                <a href="https://www.scidecs.com/contact?source=odoo-app-upgrade-check" target="_blank" rel="noopener">free first consultation</a>
+                                &#8226; <a href="https://wa.me/918095195951?text=Hi%20Scidecs%2C%20I%20ran%20the%20Upgrade%20Readiness%20Check%20and%20need%20help%20with%20" target="_blank" rel="noopener">WhatsApp +91 80951 95951</a>
+                                &#8226; <a href="mailto:hello@scidecs.com">hello@scidecs.com</a>
+                            </div>
+                        </page>
+                        <page string="Findings" name="findings">
+                            <field name="finding_ids" nolabel="1">
+                                <list create="0" delete="0" edit="0" limit="80">
+                                    <field name="severity" widget="badge" decoration-danger="severity == 'breaks'" decoration-warning="severity == 'review'"/>
+                                    <field name="module_name"/>
+                                    <field name="rule_id"/>
+                                    <field name="detail"/>
+                                    <field name="hint"/>
+                                    <field name="location"/>
+                                    <field name="series" optional="hide"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Modules" name="modules">
+                            <p class="text-muted">Wrong type? Change it here. The next scans remember it.</p>
+                            <field name="module_ids" nolabel="1">
+                                <list create="0" delete="0" editable="bottom" limit="80" decoration-muted="state == 'skipped'">
+                                    <field name="title"/>
+                                    <field name="name"/>
+                                    <field name="category"/>
+                                    <field name="author" optional="hide"/>
+                                    <field name="version" optional="show"/>
+                                    <field name="installed" optional="hide"/>
+                                    <field name="state" widget="badge" decoration-success="state == 'scanned'" decoration-danger="state == 'missing'"
+                                           decoration-info="state == 'pending'"/>
+                                    <field name="gone_in" decoration-warning="gone_in"/>
+                                    <field name="lines" optional="show"/>
+                                    <field name="breaks_count"/>
+                                    <field name="review_count"/>
+                                    <field name="note" optional="show"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Customisations" name="items">
+                            <field name="item_ids" nolabel="1">
+                                <list create="0" delete="0" edit="0" limit="80">
+                                    <field name="kind"/>
+                                    <field name="name"/>
+                                    <field name="technical"/>
+                                    <field name="note"/>
+                                    <field name="code_lines"/>
+                                    <button name="action_open" type="object" string="Open"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Largest Tables" name="tables">
+                            <field name="table_ids" nolabel="1">
+                                <list create="0" delete="0" edit="0" decoration-warning="large">
+                                    <field name="name" string="Records"/>
+                                    <field name="technical" string="Table"/>
+                                    <field name="rows"/>
+                                    <field name="size_mb"/>
+                                    <field name="large" string="Large"/>
+                                </list>
+                            </field>
+                            <p class="text-muted">
+                                Large means at least 1 million rows or 1 GB. Row counts are PostgreSQL's own estimates;
+                                0 can also mean that the table was never analysed.
+                            </p>
+                        </page>
+                        <page string="About This Scan" name="about">
+                            <field name="about_html" nolabel="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_upgrade_check_scan" model="ir.actions.act_window">
+        <field name="name">Upgrade Scans</field>
+        <field name="res_model">upgrade.check.scan</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Find out what will break before you upgrade</p>
+            <p>Click <b>New</b>, choose the Odoo version you want to move to and run the scan. It lists the code that will break,
+               with the file, the line and the fix. It only reads and usually takes less than a minute.</p>
+        </field>
+    </record>
+
+    <!-- Finding -->
+    <record id="view_upgrade_check_finding_form" model="ir.ui.view">
+        <field name="name">upgrade.check.finding.form</field>
+        <field name="model">upgrade.check.finding</field>
+        <field name="arch" type="xml">
+            <form create="0" edit="0" delete="0">
+                <sheet>
+                    <div class="oe_title"><h2><field name="rule_id" options="{'no_open': true}"/></h2></div>
+                    <group>
+                        <group>
+                            <field name="severity" widget="badge" decoration-danger="severity == 'breaks'" decoration-warning="severity == 'review'"/>
+                            <field name="detail"/>
+                            <field name="hint" invisible="not hint"/>
+                            <field name="series" invisible="not series"/>
+                        </group>
+                        <group>
+                            <field name="module_name"/>
+                            <field name="location"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="excerpt" invisible="not excerpt"/>
+                        <field name="why"/>
+                        <field name="fix"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_upgrade_check_finding_list" model="ir.ui.view">
+        <field name="name">upgrade.check.finding.list</field>
+        <field name="model">upgrade.check.finding</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <field name="severity" widget="badge" decoration-danger="severity == 'breaks'" decoration-warning="severity == 'review'"/>
+                <field name="module_name"/>
+                <field name="rule_id"/>
+                <field name="detail"/>
+                <field name="hint"/>
+                <field name="location"/>
+                <field name="excerpt" optional="show"/>
+                <field name="series" optional="hide"/>
+                <field name="scan_id" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_upgrade_check_finding_search" model="ir.ui.view">
+        <field name="name">upgrade.check.finding.search</field>
+        <field name="model">upgrade.check.finding</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="module_name"/>
+                <field name="rule_id"/>
+                <field name="detail"/>
+                <field name="file"/>
+                <field name="scan_id"/>
+                <filter name="breaks" string="Must Fix" domain="[('severity', '=', 'breaks')]"/>
+                <filter name="review" string="To Review" domain="[('severity', '=', 'review')]"/>
+                <separator/>
+                <filter name="own" string="Own Code" domain="['|', ('category', '=', 'custom'), ('module_id', '=', False)]"/>
+                <filter name="vendor" string="OCA and Third-Party" domain="[('category', 'in', ('oca', 'third'))]"/>
+                <group>
+                    <filter name="group_module" string="Module" context="{'group_by': 'module_name'}"/>
+                    <filter name="group_rule" string="Problem" context="{'group_by': 'rule_id'}"/>
+                    <filter name="group_file" string="File" context="{'group_by': 'file'}"/>
+                    <filter name="group_scan" string="Scan" context="{'group_by': 'scan_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_upgrade_check_finding" model="ir.actions.act_window">
+        <field name="name">Findings</field>
+        <field name="res_model">upgrade.check.finding</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_group_scan': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No findings here</p>
+            <p>Findings appear after you run a scan.</p>
+        </field>
+    </record>
+
+    <!-- Rules -->
+    <record id="view_upgrade_check_rule_list" model="ir.ui.view">
+        <field name="name">upgrade.check.rule.list</field>
+        <field name="model">upgrade.check.rule</field>
+        <field name="arch" type="xml">
+            <list create="0" delete="0" edit="0">
+                <field name="name"/>
+                <field name="series"/>
+                <field name="severity" widget="badge" decoration-danger="severity == 'breaks'" decoration-warning="severity == 'review'"/>
+                <field name="weight"/>
+                <field name="code" optional="hide"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_upgrade_check_rule_form" model="ir.ui.view">
+        <field name="name">upgrade.check.rule.form</field>
+        <field name="model">upgrade.check.rule</field>
+        <field name="arch" type="xml">
+            <form create="0" delete="0">
+                <sheet>
+                    <div class="oe_title"><h2><field name="name" readonly="1"/></h2></div>
+                    <group>
+                        <group>
+                            <field name="code" readonly="1"/>
+                            <field name="series" readonly="1"/>
+                            <field name="active" widget="boolean_toggle"/>
+                        </group>
+                        <group>
+                            <field name="severity" readonly="1"/>
+                            <field name="weight" readonly="1"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="why" readonly="1"/>
+                        <field name="fix" readonly="1"/>
+                        <field name="evidence" readonly="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_upgrade_check_rule_search" model="ir.ui.view">
+        <field name="name">upgrade.check.rule.search</field>
+        <field name="model">upgrade.check.rule</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" filter_domain="['|', ('name', 'ilike', self), ('why', 'ilike', self)]"/>
+                <filter name="all" string="Including Switched Off" domain="['|', ('active', '=', True), ('active', '=', False)]"/>
+                <group>
+                    <filter name="group_series" string="Changed In" context="{'group_by': 'series'}"/>
+                    <filter name="group_severity" string="Severity" context="{'group_by': 'severity'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_upgrade_check_rule" model="ir.actions.act_window">
+        <field name="name">What Is Checked</field>
+        <field name="res_model">upgrade.check.rule</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_all': 1}</field>
+    </record>
+</odoo>

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Small shims so one code base installs on Odoo 18, 19 and 20."""
+"""Small shims so one code base installs on Odoo 17 to 20."""
 from odoo import models, release
 
 ODOO_MAJOR = int(str(release.version_info[0]).split("~")[-1].split(".")[0])
