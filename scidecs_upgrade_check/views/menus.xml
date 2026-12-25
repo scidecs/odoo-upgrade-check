@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_scidecs_upgrade_check_root" name="Upgrade Check" sequence="90" groups="base.group_system"
+              web_icon="scidecs_upgrade_check,static/description/icon.png"/>
+    <menuitem id="menu_upgrade_check_scan" name="Scans" parent="menu_scidecs_upgrade_check_root"
+              action="action_upgrade_check_scan" sequence="10"/>
+    <menuitem id="menu_upgrade_check_finding" name="Findings" parent="menu_scidecs_upgrade_check_root"
+              action="action_upgrade_check_finding" sequence="20"/>
+    <menuitem id="menu_upgrade_check_rule" name="What Is Checked" parent="menu_scidecs_upgrade_check_root"
+              action="action_upgrade_check_rule" sequence="30"/>
+</odoo>
