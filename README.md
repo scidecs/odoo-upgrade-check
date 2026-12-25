@@ -36,7 +36,7 @@ XML), never imported or run.
 
 ## Rules are data
 
-* `data/upgrade.check.rule.csv`: 57 rules with the version that brought the change, severity, points, pattern, the
+* `data/upgrade.check.rule.csv`: 58 rules with the version that brought the change, severity, points, pattern, the
   reason, the fix and the evidence. Switch rules off under **Upgrade Check > What Is Checked**.
 * `data/catalogue.json`: names that Odoo Community itself no longer has in 19 and in 20 (modules, models, fields,
   methods, Python names, JavaScript files, asset bundles, external IDs), generated from Odoo's source code.

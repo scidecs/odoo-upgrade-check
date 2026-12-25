@@ -71,6 +71,7 @@ class SaleOrder(models.Model):
         <field name="model">sale.order</field>
         <field name="arch" type="xml"><search><filter name="d" date="date_order" start_month="-2"/><group expand="0" string="Group"/></search></field>
     </record>
+    <record id="cron" model="ir.cron"><field name="numbercall">-1</field></record>
     <record id="kanban" model="ir.ui.view">
         <field name="model">sale.order</field>
         <field name="arch" type="xml"><kanban><templates><t t-name="kanban-box"/></templates></kanban></field>
