@@ -9,8 +9,8 @@
                 <field name="name"/>
                 <field name="date"/>
                 <field name="user_id"/>
-                <field name="custom_count"/>
-                <field name="missing_count"/>
+                <field name="custom_count" string="Added" width="80px"/>
+                <field name="missing_count" string="Missing" width="85px"/>
                 <field name="breaks_count" decoration-danger="breaks_count &gt; 0"/>
                 <field name="review_count"/>
                 <field name="points" optional="hide"/>
@@ -90,12 +90,12 @@
                         <page string="Findings" name="findings">
                             <field name="finding_ids" nolabel="1">
                                 <tree create="0" delete="0" edit="0" limit="80">
-                                    <field name="severity" widget="badge" decoration-danger="severity == 'breaks'" decoration-warning="severity == 'review'"/>
-                                    <field name="module_name"/>
+                                    <field name="severity" width="90px" widget="badge" decoration-danger="severity == 'breaks'" decoration-warning="severity == 'review'"/>
+                                    <field name="module_name" width="195px"/>
                                     <field name="rule_id"/>
-                                    <field name="detail"/>
-                                    <field name="hint"/>
-                                    <field name="location"/>
+                                    <field name="detail" width="165px"/>
+                                    <field name="hint" width="105px" optional="show"/>
+                                    <field name="location" width="225px"/>
                                     <field name="series" optional="hide"/>
                                 </tree>
                             </field>
@@ -105,29 +105,29 @@
                             <field name="module_ids" nolabel="1">
                                 <tree create="0" delete="0" editable="bottom" limit="80" decoration-muted="state == 'skipped'">
                                     <field name="title"/>
-                                    <field name="name"/>
-                                    <field name="category"/>
+                                    <field name="name" width="195px"/>
+                                    <field name="category" width="115px"/>
                                     <field name="author" optional="hide"/>
                                     <field name="version" optional="hide"/>
                                     <field name="installed" optional="hide"/>
                                     <field name="state" width="140px" widget="badge" decoration-success="state == 'scanned'" decoration-danger="state == 'missing'"
                                            decoration-info="state == 'pending'"/>
-                                    <field name="gone_in" decoration-warning="gone_in"/>
-                                    <field name="lines" optional="show"/>
-                                    <field name="breaks_count"/>
-                                    <field name="review_count"/>
-                                    <field name="note" optional="show"/>
+                                    <field name="gone_in" string="Gone From" width="85px" decoration-warning="gone_in"/>
+                                    <field name="lines" string="Lines" width="60px" invisible="state != 'scanned'" optional="show"/>
+                                    <field name="breaks_count" width="75px" invisible="state != 'scanned'"/>
+                                    <field name="review_count" width="85px" invisible="state != 'scanned'"/>
+                                    <field name="note" optional="hide"/>
                                 </tree>
                             </field>
                         </page>
                         <page string="Customisations" name="items">
                             <field name="item_ids" nolabel="1">
                                 <tree create="0" delete="0" edit="0" limit="80">
-                                    <field name="kind"/>
+                                    <field name="kind" width="190px"/>
                                     <field name="name"/>
-                                    <field name="technical"/>
-                                    <field name="note"/>
-                                    <field name="code_lines"/>
+                                    <field name="technical" width="220px"/>
+                                    <field name="note" width="200px"/>
+                                    <field name="code_lines" width="110px" invisible="not code_lines"/>
                                     <button name="action_open" type="object" string="Open"/>
                                 </tree>
                             </field>
@@ -137,8 +137,8 @@
                                 <tree create="0" delete="0" edit="0" decoration-warning="large">
                                     <field name="name" string="Records"/>
                                     <field name="technical" string="Table"/>
-                                    <field name="rows"/>
-                                    <field name="size_mb"/>
+                                    <field name="rows" width="125px"/>
+                                    <field name="size_mb" width="90px"/>
                                     <field name="large" string="Large"/>
                                 </tree>
                             </field>
@@ -202,12 +202,12 @@
         <field name="model">upgrade.check.finding</field>
         <field name="arch" type="xml">
             <tree create="0" edit="0" delete="0">
-                <field name="severity" widget="badge" decoration-danger="severity == 'breaks'" decoration-warning="severity == 'review'"/>
-                <field name="module_name"/>
+                <field name="severity" width="90px" widget="badge" decoration-danger="severity == 'breaks'" decoration-warning="severity == 'review'"/>
+                <field name="module_name" width="195px"/>
                 <field name="rule_id"/>
-                <field name="detail"/>
-                <field name="hint"/>
-                <field name="location"/>
+                <field name="detail" width="170px"/>
+                <field name="hint" width="105px" optional="show"/>
+                <field name="location" width="225px"/>
                 <field name="excerpt" optional="hide"/>
                 <field name="series" optional="hide"/>
                 <field name="scan_id" optional="hide"/>
