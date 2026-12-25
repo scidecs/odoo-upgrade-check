@@ -11,7 +11,7 @@ Run a scan and get a report: installed modules by type, code that will break wit
 Studio and other customisations, large tables, and an effort band with its calculation. Printable as PDF.
 Read only: it never runs module code and changes nothing outside its own report.
 """,
-    "version": "19.0.1.0.0",
+    "version": "19.0.1.0.1",
     "category": "Extra Tools",
     "author": "Scidecs",
     "maintainer": "Scidecs",
