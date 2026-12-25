@@ -82,7 +82,7 @@ class UpgradeCheckScan(models.Model):
     include_uninstalled = fields.Boolean(
         string="Include Modules Not Installed",
         help="Also check custom and third-party modules that are on the server but not installed here.")
-    state = fields.Selection([("draft", "New"), ("running", "In Progress"), ("done", "Done")], default="draft", readonly=True)
+    state = fields.Selection([("draft", "New"), ("running", "In Progress"), ("done", "Done")], string="Status", default="draft", readonly=True)
     module_ids = fields.One2many("upgrade.check.module", "scan_id", string="Modules", readonly=False)
     finding_ids = fields.One2many("upgrade.check.finding", "scan_id", string="Findings", readonly=True)
     item_ids = fields.One2many("upgrade.check.item", "scan_id", string="Customisations", readonly=True,
@@ -562,7 +562,7 @@ class UpgradeCheckModule(models.Model):
     category_order = fields.Integer(compute="_compute_category_order", store=True)
     category_manual = fields.Boolean(readonly=True)
     state = fields.Selection([
-        ("pending", "Waiting"), ("scanned", "Checked"), ("missing", "Code not on server"), ("skipped", "Listed only")], readonly=True)
+        ("pending", "Waiting"), ("scanned", "Checked"), ("missing", "Code not on server"), ("skipped", "Listed only")], string="Status", readonly=True)
     gone_in = fields.Selection(SERIES, string="Not in Community From", readonly=True,
                                help="The module is not in Odoo Community from this version. It may have been merged, moved to Enterprise or dropped.")
     note = fields.Char(readonly=True)
