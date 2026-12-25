@@ -13,9 +13,14 @@
         <t t-call="web.html_container">
             <t t-foreach="docs" t-as="scan">
                 <t t-call="web.external_layout">
-                    <div class="page">
+                    <div class="page o_upgrade_check">
+                        <style>
+                            .o_upgrade_check td, .o_upgrade_check th { padding: 4px 7px !important; }
+                            .o_upgrade_check .o_findings { table-layout: fixed; }
+                            .o_upgrade_check .o_findings td { word-wrap: break-word; }
+                        </style>
                         <h2>Upgrade readiness: <span t-field="scan.installed_series"/> to Odoo <span t-out="scan.target_series"/></h2>
-                        <p>Scanned on <span t-field="scan.date"/> by <span t-field="scan.user_id.name"/></p>
+                        <p>Scanned on <span t-field="scan.date" t-options="{'widget': 'datetime', 'hide_seconds': True}"/> by <span t-field="scan.user_id.name"/></p>
                         <p t-if="scan.state != 'done'"><b>This scan is not finished. Some modules were not checked yet.</b></p>
 
                         <table class="table table-bordered">
@@ -51,7 +56,8 @@
                                 <tr t-foreach="added" t-as="module">
                                     <td><span t-out="module.title"/> (<span t-out="module.name"/>)</td>
                                     <td><span t-field="module.category"/></td><td><span t-field="module.state"/></td>
-                                    <td class="text-end" t-out="module.breaks_count"/><td class="text-end" t-out="module.review_count"/>
+                                    <td class="text-end"><t t-if="module.state == 'scanned'" t-out="module.breaks_count"/><t t-else="">-</t></td>
+                                    <td class="text-end"><t t-if="module.state == 'scanned'" t-out="module.review_count"/><t t-else="">-</t></td>
                                 </tr>
                             </tbody>
                         </table>
@@ -66,8 +72,8 @@
                         <p t-if="not data['groups']">None.</p>
                         <t t-foreach="data['groups']" t-as="group">
                             <h5 class="mt-3" t-out="group[0]"/>
-                            <table class="table table-sm">
-                                <thead><tr><th>Severity</th><th>Problem and what to do</th><th>Found</th><th>Where</th></tr></thead>
+                            <table class="table table-sm o_findings">
+                                <thead><tr><th style="width: 12%">Severity</th><th style="width: 38%">Problem and what to do</th><th style="width: 24%">Found</th><th style="width: 26%">Where</th></tr></thead>
                                 <tbody>
                                     <t t-set="last_rule" t-value="False"/>
                                     <tr t-foreach="group[1]" t-as="finding">
@@ -77,7 +83,7 @@
                                             <t t-if="finding.rule_id != last_rule"><br/><small class="text-muted" t-field="finding.fix"/></t>
                                             <t t-set="last_rule" t-value="finding.rule_id"/>
                                         </td>
-                                        <td><span t-out="finding.detail"/><t t-if="finding.hint"><br/><small>use <span t-out="finding.hint"/></small></t></td>
+                                        <td><small t-out="finding.detail"/><t t-if="finding.hint"><br/><small>use <span t-out="finding.hint"/></small></t></td>
                                         <td><small t-out="finding.location"/></td>
                                     </tr>
                                 </tbody>

@@ -80,7 +80,7 @@ counted, because their publisher normally ships the new version.
 * Removed names come from Odoo **Community**. Names removed from Enterprise modules are not known to the app.
 * For the step from 17 to 18 there are hand-written rules only. They were checked against the 18 source, not
   the 17 source. There is no list of names removed in 18.
-* Not checked: SCSS, templates written inside JavaScript, code in documents or data records other than views, renamed
+* Not checked: SCSS, bundled libraries, minified files, migration scripts, templates written inside JavaScript, code in documents or data records other than views, renamed
   names that are built at run time, and changed behaviour behind an unchanged name.
 * Code that supports two versions at once can be listed although it is correct.
 * Row counts are PostgreSQL's estimates.
@@ -98,7 +98,8 @@ The source tree is in Odoo 19 form. `python scripts/make_series.py <17|18|19|20>
 The app checks once a day for updates and critical fixes and shows them in *Upgrade Check > Updates & Alerts*. The daily report
 contains an install ID, the Odoo address, company names and country, Odoo and app versions, user counts,
 record counts for this app and an alert contact if you entered one. Never module source code, file paths, model or field names, or any business data.
-Turn it off on the same screen. Each administrator gets one to-do per new version, removed after the upgrade.
+Turn it off on the same screen. After an install or upgrade from Apps, an administrator is asked once for an email or phone number
+for update alerts and set-up help. *Skip* sends no contact details and is not asked again. Each administrator gets one to-do per new version, removed after the upgrade.
 
 ## Help
 
