@@ -1,0 +1,7 @@
+id,name,model_id,group_id/id,operation,domain
+access_upgrade_check_usage_settings,upgrade.check.usage.settings,upgrade.check.usage.settings,base.group_system,crud,
+access_upgrade_check_rule,upgrade.check.rule,upgrade.check.rule,base.group_system,ru,
+access_upgrade_check_scan,upgrade.check.scan,upgrade.check.scan,base.group_system,crud,
+access_upgrade_check_module,upgrade.check.module,upgrade.check.module,base.group_system,crud,
+access_upgrade_check_finding,upgrade.check.finding,upgrade.check.finding,base.group_system,crud,
+access_upgrade_check_item,upgrade.check.item,upgrade.check.item,base.group_system,crud,
