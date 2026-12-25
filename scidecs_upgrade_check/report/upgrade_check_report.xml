@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_upgrade_check" model="ir.actions.report">
+        <field name="name">Upgrade Readiness Report</field>
+        <field name="model">upgrade.check.scan</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">scidecs_upgrade_check.report_upgrade_check</field>
+        <field name="print_report_name">'Upgrade Readiness - Odoo %s' % object.target_series</field>
+        <field name="binding_model_id" ref="model_upgrade_check_scan"/>
+    </record>
+
+    <template id="report_upgrade_check">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="scan">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2>Upgrade readiness: <span t-field="scan.installed_series"/> to Odoo <span t-out="scan.target_series"/></h2>
+                        <p>Scanned on <span t-field="scan.date"/> by <span t-field="scan.user_id.name"/></p>
+                        <p t-if="scan.state != 'done'"><b>This scan is not finished. Some modules were not checked yet.</b></p>
+
+                        <table class="table table-bordered">
+                            <tr>
+                                <td class="text-center"><strong t-out="scan.breaks_count"/><br/>must fix</td>
+                                <td class="text-center"><strong t-out="scan.review_count"/><br/>to review</td>
+                                <td class="text-center"><strong t-out="scan.custom_count"/><br/>added modules</td>
+                                <td class="text-center"><strong t-out="scan.missing_count"/><br/>without code on the server</td>
+                                <td class="text-center"><strong t-field="scan.band"/><br/>effort band (<span t-out="scan.points"/> points)</td>
+                            </tr>
+                        </table>
+
+                        <h4>What to do next</h4>
+                        <ol><li t-foreach="scan._next_steps()" t-as="step" t-out="step"/></ol>
+
+                        <h4>How the effort band was worked out</h4>
+                        <table class="table table-sm">
+                            <thead><tr><th>What was found</th><th class="text-end">Count</th><th class="text-end">Points</th></tr></thead>
+                            <tbody>
+                                <tr t-foreach="scan._effort_rows()" t-as="row">
+                                    <td t-out="row[0]"/><td class="text-end" t-out="row[1]"/><td class="text-end" t-out="row[2]"/>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <p t-out="scan._band_help()"/>
+
+                        <h4>Modules added to Odoo</h4>
+                        <t t-set="added" t-value="scan.module_ids.filtered(lambda m: m.category != 'standard')"/>
+                        <p t-if="not added">None.</p>
+                        <table t-if="added" class="table table-sm">
+                            <thead><tr><th>Module</th><th>Type</th><th>Status</th><th class="text-end">Must fix</th><th class="text-end">To review</th></tr></thead>
+                            <tbody>
+                                <tr t-foreach="added" t-as="module">
+                                    <td><span t-out="module.title"/> (<span t-out="module.name"/>)</td>
+                                    <td><span t-field="module.category"/></td><td><span t-field="module.state"/></td>
+                                    <td class="text-end" t-out="module.breaks_count"/><td class="text-end" t-out="module.review_count"/>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <t t-set="gone" t-value="scan.module_ids.filtered('gone_in')"/>
+                        <t t-if="gone">
+                            <h4>Odoo modules that are not in the target Community version</h4>
+                            <p><t t-foreach="gone" t-as="module"><span t-out="module.title"/> (<span t-out="module.name"/>)<t t-if="not module_last">, </t></t></p>
+                        </t>
+
+                        <t t-set="data" t-value="scan._report_findings()"/>
+                        <h4>Findings</h4>
+                        <p t-if="not data['groups']">None.</p>
+                        <t t-foreach="data['groups']" t-as="group">
+                            <h5 class="mt-3" t-out="group[0]"/>
+                            <table class="table table-sm">
+                                <thead><tr><th>Severity</th><th>Problem and what to do</th><th>Found</th><th>Where</th></tr></thead>
+                                <tbody>
+                                    <t t-set="last_rule" t-value="False"/>
+                                    <tr t-foreach="group[1]" t-as="finding">
+                                        <td><span t-field="finding.severity"/></td>
+                                        <td>
+                                            <span t-field="finding.rule_id.name"/>
+                                            <t t-if="finding.rule_id != last_rule"><br/><small class="text-muted" t-field="finding.fix"/></t>
+                                            <t t-set="last_rule" t-value="finding.rule_id"/>
+                                        </td>
+                                        <td><span t-out="finding.detail"/><t t-if="finding.hint"><br/><small>use <span t-out="finding.hint"/></small></t></td>
+                                        <td><small t-out="finding.location"/></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </t>
+                        <p t-if="data['hidden']"><b><span t-out="data['hidden']"/> more findings are listed in Odoo.</b></p>
+
+                        <t t-set="items" t-value="scan.item_ids.filtered(lambda i: i.kind != 'table')"/>
+                        <t t-if="items">
+                            <h4>Customisations kept in the database</h4>
+                            <table class="table table-sm">
+                                <thead><tr><th>Kind</th><th>Name</th><th>Technical name</th></tr></thead>
+                                <tbody>
+                                    <tr t-foreach="items[:200]" t-as="item">
+                                        <td><span t-field="item.kind"/></td><td t-out="item.name"/><td><small t-out="item.technical"/></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <p t-if="len(items) &gt; 200"><b><span t-out="len(items) - 200"/> more customisations are listed in Odoo.</b></p>
+                        </t>
+
+                        <h4>Largest tables</h4>
+                        <table class="table table-sm">
+                            <thead><tr><th>Records</th><th>Table</th><th class="text-end">Rows (estimate)</th><th class="text-end">Size (MB)</th></tr></thead>
+                            <tbody>
+                                <tr t-foreach="scan.table_ids" t-as="table">
+                                    <td t-out="table.name"/><td t-out="table.technical"/>
+                                    <td class="text-end"><span t-field="table.rows"/></td><td class="text-end"><span t-field="table.size_mb"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <h4>About this scan</h4>
+                        <div t-field="scan.about_html"/>
+                        <p>Made with Upgrade Readiness Check, a free Odoo app by Scidecs. www.scidecs.com, hello@scidecs.com</p>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>
