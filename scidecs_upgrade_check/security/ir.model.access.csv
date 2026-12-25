@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_upgrade_check_usage_settings,upgrade.check.usage.settings,model_upgrade_check_usage_settings,base.group_system,1,1,1,1
+access_upgrade_check_rule,upgrade.check.rule,model_upgrade_check_rule,base.group_system,1,1,0,0
+access_upgrade_check_scan,upgrade.check.scan,model_upgrade_check_scan,base.group_system,1,1,1,1
+access_upgrade_check_module,upgrade.check.module,model_upgrade_check_module,base.group_system,1,1,1,1
+access_upgrade_check_finding,upgrade.check.finding,model_upgrade_check_finding,base.group_system,1,1,1,1
+access_upgrade_check_item,upgrade.check.item,model_upgrade_check_item,base.group_system,1,1,1,1
